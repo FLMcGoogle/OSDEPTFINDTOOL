@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELLiE Crosswalk | BaptistHealth → Orlando Health Epic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --oh-navy: #003057;
+    --oh-teal: #00829B;
+    --oh-teal-light: #E3F4F7;
+    --oh-gold: #C8973A;
+    --oh-gold-light: #FDF5E8;
+    --bg: #F7F9FA;
+    --surface: #FFFFFF;
+    --border: #D8E2E8;
+    --text: #1A2E3A;
+    --text-mid: #4A6070;
+    --text-soft: #7A96A4;
+    --green: #1B7A4A;
+    --green-bg: #EAF5EE;
+    --red: #B81C2A;
+    --red-bg: #FDECEA;
+    --tab-active-bg: #FFFFFF;
+    --shadow-sm: 0 1px 3px rgba(0,48,87,0.08), 0 1px 2px rgba(0,48,87,0.06);
+    --shadow-md: 0 4px 16px rgba(0,48,87,0.10);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--oh-navy);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-logo {
+    width: 36px; height: 36px;
+    background: var(--oh-gold);
+    border-radius: 8px;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .header-logo svg { width: 22px; height: 22px; }
+  .header-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+  .header-subtitle {
+    font-size: 11px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .header-badge {
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--oh-gold);
+    color: var(--oh-navy);
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  /* ── Layout ── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  /* ── Page Tabs ── */
+  .page-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--border);
+    border-radius: calc(var(--radius) + 2px);
+    padding: 4px;
+    margin-bottom: 28px;
+    width: fit-content;
+  }
+  .page-tab {
+    padding: 9px 22px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-mid);
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+  .page-tab.active {
+    background: var(--surface);
+    color: var(--oh-navy);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+  .page-tab:hover:not(.active) { background: rgba(255,255,255,0.5); }
+
+  .page-panel { display: none; }
+  .page-panel.active { display: block; }
+
+  /* ── Search box ── */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 16px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-soft);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    padding: 14px 16px 14px 46px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-family: inherit;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .search-input:focus {
+    border-color: var(--oh-teal);
+    box-shadow: 0 0 0 4px rgba(0,130,155,0.12);
+  }
+  .search-input::placeholder { color: var(--text-soft); }
+  .search-clear {
+    position: absolute;
+    right: 14px; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    color: var(--text-soft); padding: 4px;
+    display: none;
+    border-radius: 50%;
+  }
+  .search-clear:hover { background: var(--border); }
+  .search-clear.visible { display: flex; }
+
+  /* ── Filter row ── */
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    align-items: center;
+  }
+  .filter-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-soft);
+    margin-right: 4px;
+  }
+  .filter-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-mid);
+    transition: all 0.12s;
+    white-space: nowrap;
+  }
+  .filter-chip:hover { border-color: var(--oh-teal); color: var(--oh-teal); }
+  .filter-chip.active {
+    background: var(--oh-teal);
+    border-color: var(--oh-teal);
+    color: #fff;
+  }
+
+  /* ── Results meta ── */
+  .results-meta {
+    font-size: 13px;
+    color: var(--text-soft);
+    margin-bottom: 14px;
+    min-height: 20px;
+  }
+  .results-meta strong { color: var(--text); font-weight: 600; }
+
+  /* ── Result card ── */
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .result-card:hover { border-color: var(--oh-teal); box-shadow: var(--shadow-md); }
+
+  .card-body {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+  }
+  .card-arrow {
+    color: var(--oh-teal);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .card-arrow svg { width: 20px; height: 20px; }
+  .card-arrow-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--oh-teal);
+  }
+
+  .card-side { min-width: 0; }
+  .card-side-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 5px;
+  }
+  .card-side.old .card-side-label { color: var(--text-soft); }
+  .card-side.new .card-side-label { color: var(--oh-teal); }
+
+  .card-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .card-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-soft);
+    margin-top: 3px;
+  }
+
+  .card-footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 8px 20px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 12px;
+  }
+  .tag-specialty {
+    background: var(--oh-gold-light);
+    color: #7A5A10;
+    border: 1px solid #E8D4A8;
+  }
+  .tag-hospital {
+    background: var(--oh-teal-light);
+    color: #005466;
+    border: 1px solid #AEDBE6;
+  }
+  .tag-type {
+    background: #F0F0F5;
+    color: #4A4A6A;
+    border: 1px solid #D0D0E0;
+  }
+  .card-note {
+    font-size: 12px;
+    color: var(--text-mid);
+    font-style: italic;
+    flex: 1;
+    text-align: right;
+  }
+
+  /* ── No results ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-soft);
+  }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 15px; }
+  .empty-state small { font-size: 13px; }
+
+  /* ── Browse by Specialty ── */
+  .specialty-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .specialty-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .specialty-card:hover {
+    border-color: var(--oh-teal);
+    background: var(--oh-teal-light);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+  .specialty-card.active {
+    border-color: var(--oh-teal);
+    background: var(--oh-teal);
+    color: #fff;
+    box-shadow: var(--shadow-md);
+  }
+  .specialty-card.active .specialty-count {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+  }
+  .specialty-name { font-size: 14px; font-weight: 600; }
+  .specialty-count {
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--oh-teal-light);
+    color: var(--oh-teal);
+    padding: 3px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .specialty-results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .specialty-results-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--oh-navy);
+  }
+  .btn-back {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-mid);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.12s;
+  }
+  .btn-back:hover { border-color: var(--oh-teal); color: var(--oh-teal); }
+  .btn-back svg { width: 16px; height: 16px; }
+
+  /* Specialty order set list */
+  .specialty-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .specialty-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .specialty-item-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-soft);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    white-space: nowrap;
+    min-width: 80px;
+    text-align: center;
+  }
+  .specialty-item-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* ── Dept panel ── */
+  .dept-hospital-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .dept-tab {
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-mid);
+    transition: all 0.12s;
+  }
+  .dept-tab:hover { border-color: var(--oh-navy); color: var(--oh-navy); }
+  .dept-tab.active {
+    background: var(--oh-navy);
+    border-color: var(--oh-navy);
+    color: #fff;
+  }
+
+  .dept-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s;
+  }
+  .dept-card:hover { border-color: var(--oh-navy); }
+
+  .dept-card-body {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    padding: 14px 20px;
+    align-items: center;
+  }
+  .dept-arrow { color: var(--oh-navy); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .dept-arrow svg { width: 18px; height: 18px; }
+  .dept-arrow-label { font-size: 10px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--oh-navy); }
+
+  .dept-side-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; color: var(--text-soft); }
+  .dept-new .dept-side-label { color: var(--oh-navy); }
+
+  .dept-name { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .dept-meta { font-size: 12px; color: var(--text-soft); margin-top: 3px; }
+
+  .dept-card-footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 7px 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* ── Intro banner ── */
+  .intro-banner {
+    background: linear-gradient(135deg, var(--oh-navy) 0%, #005080 100%);
+    border-radius: var(--radius);
+    padding: 22px 28px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    color: #fff;
+  }
+  .intro-icon { font-size: 32px; flex-shrink: 0; }
+  .intro-title { font-size: 17px; font-weight: 700; margin-bottom: 5px; }
+  .intro-desc { font-size: 13px; line-height: 1.55; color: rgba(255,255,255,0.75); }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    .card-body { grid-template-columns: 1fr; }
+    .card-arrow { flex-direction: row; justify-content: center; }
+    .card-arrow-label { display: none; }
+    .dept-card-body { grid-template-columns: 1fr; }
+    .dept-arrow { flex-direction: row; }
+    .intro-banner { flex-direction: column; gap: 12px; }
+    .page-tabs { width: 100%; }
+    .page-tab { flex: 1; text-align: center; padding: 9px 10px; font-size: 13px; }
+  }
+
+  .highlight { background: #FFF3B0; border-radius: 2px; padding: 0 1px; }
+
+  .count-badge {
+    display: inline-block;
+    background: var(--oh-teal-light);
+    color: var(--oh-teal);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 20px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-brand">
+    <div class="header-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#003057" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>
+      </svg>
+    </div>
+    <div>
+      <div class="header-title">ELLiE Crosswalk Tool</div>
+      <div class="header-subtitle">BaptistHealth → Orlando Health Epic</div>
+    </div>
+  </div>
+  <div class="header-badge">Go-Live Reference</div>
+</header>
+
+<div class="container">
+
+  <div class="intro-banner">
+    <div class="intro-icon">🔎</div>
+    <div>
+      <div class="intro-title">Find your ELLiE order set or department name</div>
+      <div class="intro-desc">Search by your old BaptistHealth order set name, PRL number, or department name — or browse by specialty. Each result shows your legacy name mapped to the new Orlando Health Epic (ELLiE) equivalent.</div>
+    </div>
+  </div>
+
+  <div class="page-tabs">
+    <button class="page-tab active" data-panel="search">🔍 Search Order Sets</button>
+    <button class="page-tab" data-panel="specialty">📋 Browse by Specialty</button>
+    <button class="page-tab" data-panel="departments">🏥 Departments</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════ SEARCH PANEL ═══════════════════════════════════════ -->
+  <div class="page-panel active" id="panel-search">
+    <div class="search-wrap">
+      <span class="search-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </span>
+      <input type="text" class="search-input" id="orderSetSearch" placeholder="Type your old order set name or BH PRL number…" autocomplete="off">
+      <button class="search-clear" id="orderSetClear" aria-label="Clear search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="filter-row">
+      <span class="filter-label">Category:</span>
+      <button class="filter-chip active" data-filter="all">All</button>
+      <button class="filter-chip" data-filter="baptist">Baptist Crosswalk</button>
+      <button class="filter-chip" data-filter="brookwood">Brookwood ED</button>
+    </div>
+
+    <div class="results-meta" id="orderSetMeta">Start typing to search across all order set crosswalks.</div>
+    <div id="orderSetResults"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ SPECIALTY PANEL ═══════════════════════════════════════ -->
+  <div class="page-panel" id="panel-specialty">
+    <div id="specialtyGrid" class="specialty-grid"></div>
+    <div id="specialtyDetail" style="display:none">
+      <div class="specialty-results-header">
+        <div class="specialty-results-title" id="specialtyDetailTitle"></div>
+        <button class="btn-back" id="specialtyBack">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          All Specialties
+        </button>
+      </div>
+      <div class="specialty-list" id="specialtyDetailList"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ DEPARTMENTS PANEL ═══════════════════════════════════════ -->
+  <div class="page-panel" id="panel-departments">
+    <div class="search-wrap">
+      <span class="search-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </span>
+      <input type="text" class="search-input" id="deptSearch" placeholder="Search legacy or new department name, MPI ID, cost center…" autocomplete="off">
+      <button class="search-clear" id="deptClear" aria-label="Clear search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="dept-hospital-tabs" id="deptHospitalTabs"></div>
+    <div class="results-meta" id="deptMeta"></div>
+    <div id="deptResults"></div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════════════════════════
+
+const BAPTIST_CROSSWALK = [
+  {bhPrl:'304002001',bhName:'CAR ABLATION POST PROCEDURE',ohPrl:'580',ohName:'Cardiac Electrophysiology Post Procedure',specialty:'Cardiology'},
+  {bhPrl:'304002002',bhName:'CAR ACUTE MYOCARDIAL INFARCTION STEMI ADMIT TO ICU',ohPrl:'806',ohName:'Critical Care Admission',specialty:'Cardiology'},
+  {bhPrl:'304002003',bhName:'CAR CARDIAC CATHETERIZATION WITH POSSIBLE PERCUTANEOUS CORONARY INTERVENTION PRE PROCEDURE',ohPrl:'627',ohName:'Cardiac Catheterization Preprocedure',specialty:'Cardiology'},
+  {bhPrl:'304002004',bhName:'CAR CARDIOVERSION OR ABLATION PRE PROCEDURE',ohPrl:'581',ohName:'Cardiac Electrophysiology PreProcedure',specialty:'Cardiology'},
+  {bhPrl:'304002005',bhName:'CAR CARDIOVERSION POST PROCEDURE',ohPrl:'580',ohName:'Cardiac Electrophysiology Post Procedure',specialty:'Cardiology'},
+  {bhPrl:'304002006',bhName:'CAR CHEST PAIN INTERMEDIATE RISK (UNSTABLE ANGINA NSTEMI) ADMISSION',ohPrl:'648',ohName:'Cardiovascular Disease Admission Order Set',specialty:'Cardiology'},
+  {bhPrl:'304002007',bhName:'CAR ICD PERMANENT PACEMAKER POST PROCEDURE',ohPrl:'580',ohName:'Cardiac Electrophysiology Post Procedure',specialty:'Cardiology'},
+  {bhPrl:'304002008',bhName:'CAR ICD PERMANENT PACEMAKER PRE PROCEDURE',ohPrl:'581',ohName:'Cardiac Electrophysiology PreProcedure',specialty:'Cardiology'},
+  {bhPrl:'304002009',bhName:'CAR PERCUTANEOUS CORONARY INTERVENTION POST PROCEDURE',ohPrl:'1069',ohName:'Cardiac Catheterization Post Procedure',specialty:'Cardiology'},
+  {bhPrl:'304002012',bhName:'CAR PROTOCOL TIROFIBAN (AGGRASTAT)',ohPrl:'1600070132',ohName:'Glycoprotein IIb-IIIa Receptor Inhibitor',specialty:'Cardiology'},
+  {bhPrl:'304002013',bhName:'CAR PROTOCOL TENECTEPLASE (TNKASE)',ohPrl:'4879',ohName:'Thrombolytic for Myocardial Infarction',specialty:'Cardiology'},
+  {bhPrl:'304002014',bhName:'CAR TE ECHOCARDIOGRAM POST PROCEDURE',ohPrl:'2801',ohName:'Adult Procedural Sedation',specialty:'Cardiology',note:'At the bottom of the order set'},
+  {bhPrl:'304002015',bhName:'CAR TE ECHOCARDIOGRAM PRE PROCEDURE',ohPrl:'2801',ohName:'Transesophogeal echo complete; Adult Procedural Sedation',specialty:'Cardiology'},
+  {bhPrl:'304002017',bhName:'CAR HEART FAILURE ADMIT TO ICU TELEMETRY OR MED SURG',ohPrl:'3408',ohName:'Heart Failure Abbreviated Orders',specialty:'Cardiology'},
+  {bhPrl:'304002018',bhName:'CAR CHEST PAIN LOW RISK OBSERVATION',ohPrl:'1600081044 / 648',ohName:'Chest Pain Observation (ED) or Cardiovascular Disease Admission Order Set (IP)',specialty:'Cardiology',note:'Choose based on setting'},
+  {bhPrl:'304002019',bhName:'CAR AMIODARONE PROTOCOL',ohPrl:'4081339131',ohName:'Amiodarone IV Options',specialty:'Cardiology'},
+  {bhPrl:'304002020',bhName:'CAR RADIAL ARTERY CATHETERIZATION POST PROCEDURE',ohPrl:'1069',ohName:'Cardiac Catheterization Post Procedure',specialty:'Cardiology'},
+  {bhPrl:'304002021',bhName:'CAR DIAGNOSTIC CARDIAC CATHETERIZATION POST PROCEDURE',ohPrl:'1069',ohName:'Cardiac Catheterization Post Procedure',specialty:'Cardiology'},
+  {bhPrl:'304002025',bhName:'EKOS Post Procedure',ohPrl:'304002025',ohName:'Pulmonary Embolism Thrombolysis (EKOS) Postprocedure',specialty:'Cardiology'},
+  {bhPrl:'304002026',bhName:'CAR WATCHMAN PRE OP',ohPrl:'581',ohName:'Cardiac Electrophysiology PreProcedure',specialty:'Cardiology'},
+  {bhPrl:'304002027',bhName:'CAR WATCHMAN POST OP',ohPrl:'580',ohName:'Cardiac Electrophysiology Post Procedure',specialty:'Cardiology'},
+  {bhPrl:'304002029',bhName:'CAR LEADLESS PACEMAKER PRE-OP',ohPrl:'581',ohName:'Cardiac Electrophysiology PreProcedure',specialty:'Cardiology'},
+  {bhPrl:'304002030',bhName:'CAR LEADLESS PACEMAKER POST-OP',ohPrl:'580',ohName:'Cardiac Electrophysiology Post Procedure',specialty:'Cardiology'},
+  {bhPrl:'304022001',bhName:'CAR DOFETILIDE (TIKOSYN) PROTOCOL',ohPrl:'1333919',ohName:'Dofetilide (TIKOSYN) Initiation',specialty:'Cardiology'},
+  {bhPrl:'304022006',bhName:'ARGATROBAN PROTOCOL',ohPrl:'160602',ohName:'Argatroban Infusion Titration Protocol',specialty:'Cardiology'},
+  {bhPrl:'304022010',bhName:'MED HEPARIN INDUCED THROMBOCYTOPENIA',ohPrl:'160602',ohName:'Argatroban Infusion Titration Protocol',specialty:'Cardiology'},
+  {bhPrl:'304003001',bhName:'CTS CABG AND HEART VALVE REPLACEMENT PRE OP',ohPrl:'565',ohName:'Cardiac Surgery PreProcedure',specialty:'Cardiology'},
+  {bhPrl:'304003002',bhName:'CTS MINOR CASE PRE OP',ohPrl:'565',ohName:'Cardiac Surgery PreProcedure',specialty:'Cardiology'},
+  {bhPrl:'304003003',bhName:'CTS MINOR CASE POST OP',ohPrl:'747',ohName:'Cardiac Surgery Post Procedure',specialty:'Cardiology'},
+  {bhPrl:'304003005',bhName:'CTS ELECTROLYTE REPLACEMENT',ohPrl:'408106710',ohName:'Adult Electrolyte Replacement Protocols',specialty:'Cardiology'},
+  {bhPrl:'304003006',bhName:'SUR ABDOMINAL AORTIC ANEURYSM IMMEDIATE POST OP',ohPrl:'367',ohName:'Vascular Surgery Postprocedure',specialty:'Cardiology'},
+  {bhPrl:'304003007',bhName:'CTS CABG AND HEART VALVE REPLACEMENT IMMEDIATE POST OP',ohPrl:'747',ohName:'Cardiac Surgery Post Procedure',specialty:'Cardiology'},
+  {bhPrl:'304003008',bhName:'CTS CAROTID ENDARTERECTOMY POST OP',ohPrl:'2472',ohName:'Carotid Postprocedure',specialty:'Cardiology'},
+  {bhPrl:'304003009',bhName:'CTS PERIPHERAL VASCULAR SURGERY POST OP',ohPrl:'367',ohName:'Vascular Surgery Postprocedure',specialty:'Cardiology'},
+  {bhPrl:'304003010',bhName:'CTS IMPELLA PROTOCOL',ohPrl:'304003010',ohName:'Impella Device Post Insertion Management',specialty:'Cardiology'},
+  {bhPrl:'304003011',bhName:'CTS TAVR POST OP',ohPrl:'747',ohName:'Cardiac Surgery Post Procedure',specialty:'Cardiology'},
+  {bhPrl:'304003014',bhName:'CTS TAVR PREOP',ohPrl:'565',ohName:'Cardiac Surgery PreProcedure',specialty:'Cardiology'},
+  {bhPrl:'304003016',bhName:'CVS THORACIC ENDOVASCULAR AORTIC REPAIR (TEVAR)',ohPrl:'1229',ohName:'Thoracic Surgery Postprocedure',specialty:'Cardiology'},
+  {bhPrl:'304003017',bhName:'CTS MITRAL CLIP PREOP',ohPrl:'627',ohName:'Cardiac Catheterization Preprocedure',specialty:'Cardiology'},
+  {bhPrl:'304003018',bhName:'CTS MITRAL CLIP POST OP',ohPrl:'1069',ohName:'Cardiac Catheterization Post Procedure',specialty:'Cardiology'},
+  {bhPrl:'304003022',bhName:'CTS CARDIAC SURGERY ADMISSION',ohPrl:'565',ohName:'Cardiac Surgery PreProcedure',specialty:'Cardiology'},
+  {bhPrl:'304022005',bhName:'CVS FACTOR VIIA PROTOCOL',ohPrl:'133604',ohName:'Emergent Reversal of fondaparinux (Arixtra)',specialty:'Cardiology'},
+  {bhPrl:'304004005',bhName:'ECR OPEN HEART SUBCUTANEOUS INSULIN ORDERS',ohPrl:'4081',ohName:'Cardiovascular Surgery Continuous IV Insulin Infusion - Maintenance Phase',specialty:'Endocrinology'},
+  {bhPrl:'304004001',bhName:'ECR DKA HHS INSULIN INFUSION AND ADMIT TO ICU',ohPrl:'1600070051',ohName:'Adult Diabetic Ketoacidosis (DKA) and Hyperglycemic Hyperosmolar Syndrome (HHS)',specialty:'Endocrinology'},
+  {bhPrl:'304004002',bhName:'ECR INSULIN SLIDING SCALE ADMINISTRATION',ohPrl:'OSQ:408261',ohName:'Insulin-Adult Panel',specialty:'Endocrinology'},
+  {bhPrl:'304004003',bhName:'ECR INSULIN INFUSION NOT FOR DKA',ohPrl:'1905',ohName:'Adult IV Insulin Infusion',specialty:'Endocrinology'},
+  {bhPrl:'304004004',bhName:'ECR INSULIN BASAL BOLUS MEALTIME INSULIN WITH CORRECTION',ohPrl:'408261',ohName:'Insulin-Adult Panel',specialty:'Endocrinology'},
+  {bhPrl:'304004007',bhName:'ECR HYPOGLYCEMIA PROTOCOL',ohPrl:'4087101350',ohName:'Hypoglycemia Treatment (Adult)',specialty:'Endocrinology'},
+  {bhPrl:'304004008',bhName:'ECR INSULIN PUMP ORDERS FOR PATIENT SELF ADMINISTRATION',ohPrl:'1975',ohName:'Insulin Pump Management',specialty:'Endocrinology'},
+  {bhPrl:'304018001',bhName:'ENT GENERAL PRE OP',ohPrl:'1116',ohName:'ENT Preprocedure',specialty:'ENT'},
+  {bhPrl:'304018002',bhName:'ENT GENERAL SURGERY POST OP',ohPrl:'1117',ohName:'ENT Postprocedure',specialty:'ENT'},
+  {bhPrl:'304018003',bhName:'ENT TONSILLECTOMY ADENOIDECTOMY MYRINGOTOMY AND OR PE TUBES POST OP',ohPrl:'1117 / 120000098',ohName:'ENT Tonsillectomy / Adenoidectomy Post-Op',specialty:'ENT'},
+  {bhPrl:'304005001',bhName:'GI ENDOSCOPY PRE PROCEDURE',ohPrl:'612',ohName:'Gastroenterology Preprocedure',specialty:'GI'},
+  {bhPrl:'304005002',bhName:'GI ENDOSCOPY POST PROCEDURE',ohPrl:'613',ohName:'Gastroenterology Postprocedure',specialty:'GI'},
+  {bhPrl:'304005003',bhName:'MED GASTROINTESTINAL BLEEDING ADMIT TO ICU OR MED SURG',ohPrl:'651',ohName:'Gastroenterology Admission',specialty:'GI'},
+  {bhPrl:'304002016',bhName:'GEN HEPARIN PROTOCOL',ohPrl:'408106835',ohName:'Heparin Infusion (Adult Protocols and Custom Drip)',specialty:'Medicine'},
+  {bhPrl:'304006002',bhName:'MED ADMIT TO ICU',ohPrl:'806',ohName:'Critical Care Admission',specialty:'Medicine'},
+  {bhPrl:'304006003',bhName:'MED ADMIT TO MED SURG',ohPrl:'1561',ohName:'Internal Medicine Admission',specialty:'Medicine'},
+  {bhPrl:'304006004',bhName:'MED SEPSIS ADMIT TO ICU',ohPrl:'954',ohName:'Sepsis Diagnosis and Treatment',specialty:'Medicine'},
+  {bhPrl:'304006006',bhName:'GEN TPN PROTOCOL',ohPrl:'2570',ohName:'Adult TPN Support Order Set',specialty:'Medicine'},
+  {bhPrl:'304006007',bhName:'GEN WARFARIN PROTOCOL',ohPrl:'147410',ohName:'Warfarin (Coumadin)',specialty:'Medicine'},
+  {bhPrl:'304006008',bhName:'GEN PICC LINE PLACEMENT',ohPrl:'OSQ:276701',ohName:'Adult PICC Care and Maintenance',specialty:'Medicine'},
+  {bhPrl:'304006009',bhName:'GEN VTE PROPHYLAXIS',ohPrl:'4081306881',ohName:'VTE Prophylaxis',specialty:'Medicine'},
+  {bhPrl:'304006012',bhName:'MED ABDOMINAL PAIN OBSERVATION',ohPrl:'1561',ohName:'Internal Medicine Admission (choose Observation Status)',specialty:'Medicine'},
+  {bhPrl:'304006013',bhName:'MED TARGETED TEMPERATURE MANAGEMENT',ohPrl:'384922',ohName:'Target Temperature Management (TTM)',specialty:'Medicine'},
+  {bhPrl:'304006014',bhName:'GEN COMFORT PALLIATIVE CARE',ohPrl:'1174',ohName:'Adult Palliative Care Admission',specialty:'Medicine'},
+  {bhPrl:'304006017',bhName:'GEN IV SITE LINE AND MAINTENANCE',ohPrl:'2157901',ohName:'Midline Insertion Panel',specialty:'Medicine'},
+  {bhPrl:'304006026',bhName:'MED SEPSIS ADMIT TO MED SURG',ohPrl:'954',ohName:'Sepsis Diagnosis and Treatment',specialty:'Medicine'},
+  {bhPrl:'304021004',bhName:'GEN MEDICAL PATIENT DISCHARGE',ohPrl:'1601',ohName:'Discharge from IP/Obs',specialty:'Medicine'},
+  {bhPrl:'304006039',bhName:'COVID 19 CORONAVIRUS',ohPrl:'1589',ohName:'Covid 19 Test and Isolation',specialty:'Medicine'},
+  {bhPrl:'304006018',bhName:'HYPERKALEMIA PROTOCOL',ohPrl:'3697',ohName:'Hyperkalemia Treatment in Adults',specialty:'Medicine'},
+  {bhPrl:'304006020',bhName:'MED ALTEPLASE FOR ACUTE PE',ohPrl:'4081129302',ohName:'Alteplase (ACTIVASE) for Pulmonary Embolism',specialty:'Medicine'},
+  {bhPrl:'304006021',bhName:'GEN VITAMIN K FOR WARFARIN (COUMADIN) REVERSAL',ohPrl:'408107006',ohName:'Anticoagulation Reversal',specialty:'Medicine'},
+  {bhPrl:'304006022',bhName:'GEN HYPERTONIC SALINE FOR TREATMENT OF HYPONATREMIA',ohPrl:'295524',ohName:'Adult Hypertonic Saline IV Infusions and Boluses',specialty:'Medicine'},
+  {bhPrl:'304006025',bhName:'GEN PRN PAIN MEDICATION',ohPrl:'129000',ohName:'Analgesics',specialty:'Medicine'},
+  {bhPrl:'304006029',bhName:'GEN TRANSFUSION PROTOCOL BBH (ADULT)',ohPrl:'353',ohName:'Adult Blood Transfusion',specialty:'Medicine'},
+  {bhPrl:'304006031',bhName:'GEN C DIFF TREATMENT',ohPrl:'304006031',ohName:'Vancomycin for C. Diff',specialty:'Medicine'},
+  {bhPrl:'304006033',bhName:'GEN HYPERTONIC SALINE FOR ICP',ohPrl:'295524',ohName:'Adult Hypertonic Saline IV Infusions and Boluses and CSF Drainage',specialty:'Medicine'},
+  {bhPrl:'304006037',bhName:'GEN DONOR MANAGEMENT PROTOCOL',ohPrl:'1872',ohName:'Organ Procurement',specialty:'Medicine'},
+  {bhPrl:'304007001',bhName:'GEN HYPERCOAGULATION LAB PANEL',ohPrl:'314001 / OSQ:314001',ohName:'Hypercoagulation Workup Panel',specialty:'Medicine'},
+  {bhPrl:'304007002',bhName:'GEN LUMBAR PUNCTURE POST OP',ohPrl:'OSQ:336330',ohName:'Body Fluid Lab Orders',specialty:'Medicine'},
+  {bhPrl:'304017001',bhName:'REN ACUTE RENAL FAILURE ADMISSION',ohPrl:'1102',ohName:'Nephrology Admission',specialty:'Nephrology'},
+  {bhPrl:'304017002',bhName:'REN CRRT',ohPrl:'1147',ohName:'Adult Continuous Renal Replacement Therapy: Non-Citrate',specialty:'Nephrology'},
+  {bhPrl:'304017003',bhName:'REN HEMODIALYSIS AND OR ULTRAFILTRATION',ohPrl:'3048820000 / 304145',ohName:'Hemodialysis Adult Initiation Panel and/or Adult Hemodialysis',specialty:'Nephrology'},
+  {bhPrl:'304017005',bhName:'REN KIDNEY BIOPSY PRE PROCEDURE',ohPrl:'1505',ohName:'IR Biopsy Preprocedure',specialty:'Nephrology'},
+  {bhPrl:'304017006',bhName:'REN KIDNEY BIOPSY POST PROCEDURE',ohPrl:'304000089',ohName:'Radiology Renal Biopsy Post procedure',specialty:'Nephrology'},
+  {bhPrl:'304017008',bhName:'REN PERITONEAL DIALYSIS',ohPrl:'1397',ohName:'Adult Peritoneal Dialysis',specialty:'Nephrology'},
+  {bhPrl:'304017009',bhName:'REN THERAPEUTIC APHERESIS',ohPrl:'1089',ohName:'Adult Therapeutic Apheresis',specialty:'Nephrology'},
+  {bhPrl:'304017010',bhName:'REN ACUTE PERITONEAL DIALYSIS',ohPrl:'1397',ohName:'Adult Peritoneal Dialysis',specialty:'Nephrology'},
+  {bhPrl:'304022002',bhName:'VAPTANS - TOLVAPTAN (SAMSCA) PROTOCOL',ohPrl:'300850',ohName:'Tolvaptan (SAMSCA) for Hyponatremia',specialty:'Nephrology'},
+  {bhPrl:'304007003',bhName:'NEU SEIZURE ADULT ADMISSION',ohPrl:'721',ohName:'Neurology Admission',specialty:'Neurology'},
+  {bhPrl:'304007004',bhName:'NEU STROKE HEMORRHAGIC ADMIT TO ICU AND MED SURG',ohPrl:'1456',ohName:'Spontaneous Intracerebral Hemorrhage',specialty:'Neurology'},
+  {bhPrl:'304007005',bhName:'NEU ISCHEMIC STROKE ADMISSION FOLLOWING THROMBOLYSIS',ohPrl:'1429',ohName:'Acute Ischemic Stroke (Thrombolytic Administered)',specialty:'Neurology'},
+  {bhPrl:'304007006',bhName:'NEU STROKE TIA ISCHEMIC WITHOUT THROMBOLYSIS',ohPrl:'1439',ohName:'Acute Ischemic Stroke (No Thrombolytic)',specialty:'Neurology'},
+  {bhPrl:'304007007',bhName:'NEU TENECTEPLASE FOR ACUTE ISCHEMIC STROKE',ohPrl:'4880',ohName:'Thrombolytic for Acute Ischemic Stroke',specialty:'Neurology'},
+  {bhPrl:'304021006',bhName:'STROKE PATIENT DISCHARGE',ohPrl:'3040000403',ohName:'Core Measures - Discharge Medications for Stroke Patients',specialty:'Neurology'},
+  {bhPrl:'304007012',bhName:'CODE STROKE NURSING PROTOCOL - INPATIENT',ohPrl:'1600081038',ohName:'Stroke Alert Orders',specialty:'Neurology'},
+  {bhPrl:'304007014',bhName:'NEU ADVERSE EVENT FOLLOWING TENECTEPLASE ADMINISTRATION',ohPrl:'3899',ohName:'Post Thrombolytic Angioedema Protocol',specialty:'Neurology'},
+  {bhPrl:'304007016',bhName:'NEU INTERVENTIONAL PRE PROCEDURE',ohPrl:'395',ohName:'Neurosurgery Preprocedure',specialty:'Neurology'},
+  {bhPrl:'304007017',bhName:'NEU INTERVENTIONAL POST PROCEDURE',ohPrl:'397',ohName:'Neurosurgery Post Procedure',specialty:'Neurology'},
+  {bhPrl:'304007008',bhName:'NSR CRANIOTOMY ANEURYSM SUBARACHNOID HEMORRHAGE POST OP',ohPrl:'397',ohName:'Neurosurgery Post Procedure',specialty:'Neurology'},
+  {bhPrl:'304007009',bhName:'NSR GENERAL NEUROSURGERY ORDERS PRE-OP',ohPrl:'395',ohName:'Neurosurgery Preprocedure',specialty:'Neurology'},
+  {bhPrl:'304007010',bhName:'NSR SPINAL SURGERY POST OP',ohPrl:'397',ohName:'Neurosurgery Post Procedure',specialty:'Neurology'},
+  {bhPrl:'304007013',bhName:'NEU KCENTRA SHORTAGE PROTOCOL',ohPrl:'408107006',ohName:'Anticoagulation Reversal',specialty:'Neurology'},
+  {bhPrl:'304006028',bhName:'GEN KCENTRA PROTOCOL',ohPrl:'408107006',ohName:'Anticoagulation Reversal',specialty:'Medicine'},
+  {bhPrl:'304008002',bhName:'OBG ADMIT TO LABOR AND DELIVERY PREGNANCY INDUCED HYPERTENSION',ohPrl:'1075',ohName:'OB Preeclampsia Admission',specialty:'OB/GYN'},
+  {bhPrl:'304008003',bhName:'OBG ADMIT TO LABOR AND DELIVERY ROUTINE AND NO PRENATAL CARE',ohPrl:'1074',ohName:'OB Labor Admission',specialty:'OB/GYN'},
+  {bhPrl:'304008004',bhName:'OBG AUGMENTATION INDUCTION WITH CERVICAL RIPENING AGENTS',ohPrl:'1072',ohName:'OB Cervical Ripening Admission',specialty:'OB/GYN'},
+  {bhPrl:'304008005',bhName:'OBG AUGMENTATION INDUCTION WITH UTERINE STIMULANTS',ohPrl:'1072',ohName:'OB Cervical Ripening Admission',specialty:'OB/GYN'},
+  {bhPrl:'304008006',bhName:'OBG CESAREAN SECTION POST OP',ohPrl:'4303',ohName:'OB Cesarean Section Postprocedure (ERAS)',specialty:'OB/GYN'},
+  {bhPrl:'304008007',bhName:'OBG CESAREAN SECTION PRE OP',ohPrl:'1599',ohName:'OB Cesarean Section Surgery Preprocedure',specialty:'OB/GYN'},
+  {bhPrl:'304008008',bhName:'OBG GROUP B STREPTOCOCCUS',ohPrl:'304008008',ohName:'Group B Strept (GBS) Prophylaxis',specialty:'OB/GYN'},
+  {bhPrl:'304008009',bhName:'OBG GYNECOLOGY SURGERY MAJOR CASE POST OP',ohPrl:'1080',ohName:'Obstetrics and Gynecology Surgery Postprocedure',specialty:'OB/GYN'},
+  {bhPrl:'304008010',bhName:'OBG GYNECOLOGY SURGERY MINOR CASE POST OP',ohPrl:'1080',ohName:'Obstetrics and Gynecology Surgery Postprocedure',specialty:'OB/GYN'},
+  {bhPrl:'304008011',bhName:'OBG GYNECOLOGY SURGERY PRE OP',ohPrl:'1078',ohName:'Obstetrics and Gynecology Surgery Preprocedure',specialty:'OB/GYN'},
+  {bhPrl:'304008012',bhName:'OBG MAGNESIUM SULFATE PROTOCOL PRE-ECLAMPSIA',ohPrl:'1076',ohName:'OB Severe Hypertension/Pre-Eclampsia Focused',specialty:'OB/GYN'},
+  {bhPrl:'304008013',bhName:'OBG MAGNESIUM SULFATE PROTOCOL PRE TERM LABOR',ohPrl:'408734981',ohName:'Magnesium Sulfate for Fetal Neuroprotection',specialty:'OB/GYN'},
+  {bhPrl:'304008014',bhName:'OBG VAGINAL BIRTH POST PARTUM',ohPrl:'1602',ohName:'OB Postpartum Admission',specialty:'OB/GYN'},
+  {bhPrl:'304008015',bhName:'OBG OBSERVATION IN LABOR AND DELIVERY',ohPrl:'1079',ohName:'Obstetrics Triage - Focused',specialty:'OB/GYN'},
+  {bhPrl:'304008016',bhName:'OB PPH STAGE 1',ohPrl:'1900',ohName:'OB Postpartum Hemorrhage',specialty:'OB/GYN'},
+  {bhPrl:'304008017',bhName:'OB PPH STAGE 2',ohPrl:'1900',ohName:'OB Postpartum Hemorrhage',specialty:'OB/GYN'},
+  {bhPrl:'304008018',bhName:'OB PPH STAGE 3',ohPrl:'1900',ohName:'OB Postpartum Hemorrhage',specialty:'OB/GYN'},
+  {bhPrl:'304008019',bhName:'OBG INTRAUTERINE FETAL DEMISE',ohPrl:'2781',ohName:'OB Fetal Demise',specialty:'OB/GYN'},
+  {bhPrl:'304010001',bhName:'ONC GENERIC ADMISSION',ohPrl:'1351',ohName:'Adult Oncology Admission',specialty:'Oncology'},
+  {bhPrl:'304010002',bhName:'ONC NEUTROPENIC FEVER ADULT ADMISSION',ohPrl:'954',ohName:'Sepsis Diagnosis and Treatment',specialty:'Oncology'},
+  {bhPrl:'304011001',bhName:'OPH CATARACT SURGERY PRE OP',ohPrl:'1125',ohName:'Opthamology Preprocedure',specialty:'Ophthalmology'},
+  {bhPrl:'304011002',bhName:'OPH CATARACT SURGERY POST OP',ohPrl:'1126',ohName:'Opthamology Postprocedure',specialty:'Ophthalmology'},
+  {bhPrl:'304012001',bhName:'ORT GENERIC ORTHO ADMISSION',ohPrl:'2463',ohName:'General Surgery Admission',specialty:'Orthopedics'},
+  {bhPrl:'304012002',bhName:'ORT MINOR SURGERY PRE OP',ohPrl:'273',ohName:'Orthopedic Surgery Preprocedure',specialty:'Orthopedics'},
+  {bhPrl:'304012003',bhName:'ORT MINOR SURGERY POST OP',ohPrl:'274',ohName:'Orthopedic Surgery Postprocedure',specialty:'Orthopedics'},
+  {bhPrl:'304012004',bhName:'ORT MAJOR SURGERY TOTAL JOINT PRE OP',ohPrl:'2785',ohName:'Orthopedic Surgery Pre-Op Total Knee/Hip',specialty:'Orthopedics'},
+  {bhPrl:'304012005',bhName:'ORT TOTAL KNEE POST OP',ohPrl:'2737',ohName:'Orthopedic Surgery Post-Op Total Knee',specialty:'Orthopedics'},
+  {bhPrl:'304012006',bhName:'ORT HIP FRACTURE HIP REPLACEMENT POST OP',ohPrl:'2742',ohName:'Orthopedic Surgery Post-Op Total Hip',specialty:'Orthopedics'},
+  {bhPrl:'304012007',bhName:'ORT SHOULDER ARTHROSCOPY POST OP',ohPrl:'274',ohName:'Orthopedic Surgery Postprocedure',specialty:'Orthopedics'},
+  {bhPrl:'304012008',bhName:'ORT FRACTURE ORIF POST OP',ohPrl:'274',ohName:'Orthopedic Surgery Postprocedure',specialty:'Orthopedics'},
+  {bhPrl:'304012009',bhName:'ORT KNEE ARTHROSCOPY POST OP',ohPrl:'274',ohName:'Orthopedic Surgery Postprocedure',specialty:'Orthopedics'},
+  {bhPrl:'304013001',bhName:'PED ADMIT TO NICU',ohPrl:'1328',ohName:'Neonatal Intensive Care Unit (NICU) Admission',specialty:'Pediatrics'},
+  {bhPrl:'304013002',bhName:'PED ADMIT TO NURSERY',ohPrl:'622',ohName:'Newborn Nursery Admission',specialty:'Pediatrics'},
+  {bhPrl:'304013003',bhName:'PED ANTIBIOTICS NEWBORN',ohPrl:'4080090116',ohName:'Newborn Antibacterials for rule out sepsis',specialty:'Pediatrics'},
+  {bhPrl:'304013004',bhName:'PUL MECHANICAL VENTILATION NEONATAL',ohPrl:'1604',ohName:'Neonatal Respiratory Orders',specialty:'Pediatrics'},
+  {bhPrl:'304013005',bhName:'PED ADMIT TO PEDIATRICS',ohPrl:'556',ohName:'Pediatric General Admission',specialty:'Pediatrics'},
+  {bhPrl:'304013006',bhName:'PED HYPERBILIRUBINEMIA ADMIT',ohPrl:'1328',ohName:'Neonatal Intensive Care Unit (NICU) Admission',specialty:'Pediatrics'},
+  {bhPrl:'304013009',bhName:'PED OBSERVATION SICKLE CELL CRISIS',ohPrl:'4697',ohName:'Pediatric Sickle Cell Vaso-Occlusive Crisis Admission',specialty:'Pediatrics'},
+  {bhPrl:'304013010',bhName:'PED NEONATES WITH ABSTINENCE SYNDROME DRUG WITHDRAWAL',ohPrl:'408108021',ohName:'Opiate Withdrawal PRN Medications',specialty:'Pediatrics'},
+  {bhPrl:'304013011',bhName:'PED CIRCUMCISION NEWBORN',ohPrl:'2014',ohName:'Newborn Circumcision Focused',specialty:'Pediatrics'},
+  {bhPrl:'304013013',bhName:'PED NEWBORN HYPOGLYCEMIA MANAGEMENT PROTOCOL',ohPrl:'221878',ohName:'Newborn Hypoglycemia Protocol',specialty:'Pediatrics'},
+  {bhPrl:'304006030',bhName:'GEN TRANSFUSION PROTOCOL BBH (NEONATE)',ohPrl:'357',ohName:'Pediatric/Neonatal Blood Transfusion',specialty:'Pediatrics'},
+  {bhPrl:'304014001',bhName:'PSY GENERAL PSYCHIATRIC ADMISSION ADULT',ohPrl:'647',ohName:'Behavioral Health Admission',specialty:'Psychiatry'},
+  {bhPrl:'304014003',bhName:'PSY GENERAL PSYCHIATRIC ADMISSION SENIOR',ohPrl:'647',ohName:'Behavioral Health Admission',specialty:'Psychiatry'},
+  {bhPrl:'304006005',bhName:'GEN ALCOHOL WITHDRAWAL',ohPrl:'30440810852',ohName:'Alcohol Withdrawal Prevention',specialty:'Psychiatry'},
+  {bhPrl:'304015001',bhName:'PUL BRONCHOSCOPY PRE PROCEDURE',ohPrl:'1349',ohName:'Pulmonary Preprocedure',specialty:'Pulmonology'},
+  {bhPrl:'304015002',bhName:'PUL BRONCHOSCOPY POST PROCEDURE',ohPrl:'1350',ohName:'Pulmonary Postprocedure',specialty:'Pulmonology'},
+  {bhPrl:'304015003',bhName:'PUL MECHANICAL VENTILATION ADULT',ohPrl:'185380 / 133714 / 73692 / 408190511',ohName:'Ventilator Bundle; Sedation for Ventilated Patients; Adult Opioid Infusions - Pain Control for Ventilated Patients',specialty:'Pulmonology'},
+  {bhPrl:'304015004',bhName:'PUL COPD AND ADULT ASTHMA ADMIT TO ICU OR MED SURG',ohPrl:'1554',ohName:'COPD Admission',specialty:'Pulmonology'},
+  {bhPrl:'304015005',bhName:'PUL PNEUMONIA ADMISSION',ohPrl:'1740',ohName:'Pneumonia Admission',specialty:'Pulmonology'},
+  {bhPrl:'304015006',bhName:'PUL PLEURAL EFFUSION THORACENTESIS OR PARACENTESIS',ohPrl:'1349',ohName:'Pulmonary Preprocedure',specialty:'Pulmonology'},
+  {bhPrl:'304015008',bhName:'PUL NEUROMUSCULAR BLOCKING AGENT PROTOCOL',ohPrl:'187302',ohName:'Adult Neuromuscular Blocker Agents and Supportive Orders',specialty:'Pulmonology'},
+  {bhPrl:'304015009',bhName:'PUL COMPASSIONATE EXTUBATION',ohPrl:'2769',ohName:'Adult Withdrawal of Life Support',specialty:'Pulmonology'},
+  {bhPrl:'304016001',bhName:'RAD INTERVENTIONAL RADIOLOGY PRE PROCEDURE',ohPrl:'1503',ohName:'IR Angiography Preprocedure',specialty:'Radiology'},
+  {bhPrl:'304016002',bhName:'RAD INTERVENTIONAL RADIOLOGY POST PROCEDURE',ohPrl:'1510',ohName:'IR Angiography Postprocedure',specialty:'Radiology'},
+  {bhPrl:'304018004',bhName:'SUR GENERAL SURGERY ADULT PRE OP',ohPrl:'574',ohName:'General Surgery Preprocedure',specialty:'Surgery'},
+  {bhPrl:'304018005',bhName:'SUR GENERAL SURGERY ADULT POST OP',ohPrl:'576',ohName:'General Surgery Postprocedure',specialty:'Surgery'},
+  {bhPrl:'304018006',bhName:'SUR MASTECTOMY POST OP',ohPrl:'576',ohName:'General Surgery Postprocedure',specialty:'Surgery'},
+  {bhPrl:'304018007',bhName:'SUR THYROIDECTOMY POST OP',ohPrl:'576',ohName:'General Surgery Postprocedure',specialty:'Surgery'},
+  {bhPrl:'304018008',bhName:'SUR CHOLECYSTECTOMY LAPARASCOPIC POST OP',ohPrl:'576',ohName:'General Surgery Postprocedure',specialty:'Surgery'},
+  {bhPrl:'304018009',bhName:'SUR ANO RECTAL SURGERY POST OP',ohPrl:'1386',ohName:'Colon and Rectal Surgery Postprocedure',specialty:'Surgery'},
+  {bhPrl:'304018010',bhName:'SUR BARIATRIC SURGERY PRE OP',ohPrl:'1574',ohName:'Bariatric Surgery Preprocedure',specialty:'Surgery'},
+  {bhPrl:'304018011',bhName:'SUR BARIATRIC SURGERY POST OP',ohPrl:'1575',ohName:'Bariatric Surgery Postprocedure',specialty:'Surgery'},
+  {bhPrl:'304018012',bhName:'SUR BOWEL RESECTION PRE OP',ohPrl:'574',ohName:'General Surgery Preprocedure',specialty:'Surgery'},
+  {bhPrl:'304018013',bhName:'SUR BOWEL RESECTION POST OP',ohPrl:'1352',ohName:'ERAS Abdominal Surgery Postprocedure',specialty:'Surgery'},
+  {bhPrl:'304018017',bhName:'SUR ERAS PREOP',ohPrl:'574',ohName:'General Surgery Preprocedure',specialty:'Surgery'},
+  {bhPrl:'304018018',bhName:'SUR ERAS POSTOP',ohPrl:'1352',ohName:'ERAS Abdominal Surgery Postprocedure',specialty:'Surgery'},
+];
+
+const BROOKWOOD_ED = [
+  {bhName:'ED Abdominal Pain',ohPrl:'1600070037',ohName:'ED Abd Pain/Vomiting & Diarrhea',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Acute Atrial Fibrillation',ohPrl:'1600070163',ohName:'ED Atrial Fibrillation',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Alcohol Withdrawal',ohPrl:'1600070149',ohName:'ED Overdose/Toxicology',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Medication Overdose',ohPrl:'1600070149',ohName:'ED Overdose/Toxicology',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Allergy/Urticaria',ohPrl:'1600070087',ohName:'Anaphylaxis/Allergic Reaction Order Set',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Back Pain',ohPrl:'1600070216',ohName:'ED Back Pain',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Cellulitis/Abscess',ohPrl:'160070061',ohName:'ED Wound Care Corp.',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Chest Pain',ohPrl:'1600080009 / 1600070099',ohName:'ED Chest Pain / ED Chest Pain STEMI',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED DKA/HHS',ohPrl:'1600070051',ohName:'Adult Diabetic Ketoacidosis (DKA) and Hyperglycemic Hyperosmolar Syndrome (HHS)',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED GU - Female Workup',ohPrl:'1600081068',ohName:'ED OB/GYN, Vag Bleed, R/O Ectopic',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Gastrointestinal Bleed (UGIB, LGIB)',ohPrl:'1600070205',ohName:'ED GI Bleed',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED General Workup',ohPrl:'1561',ohName:'Internal Medicine Admission',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Headache',ohPrl:'1600070125',ohName:'ED Headache',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Hyperkalemia',ohPrl:'3697',ohName:'Hyperkalemia Treatment in Adults',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Ortho',ohPrl:'1600081061',ohName:'ED Ortho - Corporate',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED PED Asthma',ohPrl:'16000800',ohName:'APH ED Children\'s Asthma',hospital:'Brookwood',type:'ED Peds'},
+  {bhName:'ED PED DKA',ohPrl:'1600070226',ohName:'APH ED DKA',hospital:'Brookwood',type:'ED Peds'},
+  {bhName:'ED PED Fever In Young Infants Workup',ohPrl:'1600081090',ohName:'Pediatric Sepsis Orders',hospital:'Brookwood',type:'ED Peds'},
+  {bhName:'ED PED Fever Workup',ohPrl:'1600081090',ohName:'Pediatric Sepsis Orders',hospital:'Brookwood',type:'ED Peds'},
+  {bhName:'ED PED Seizure',ohPrl:'1600070194',ohName:'ED Seizures Corporate',hospital:'Brookwood',type:'ED Peds'},
+  {bhName:'ED Psych Workup',ohPrl:'1600081019',ohName:'ED Behavioral Health Medical Clearance',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Respiratory Distress',ohPrl:'1600081119',ohName:'Heart Failure',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Seizure',ohPrl:'1600070194',ohName:'ED Seizures Corporate',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Sepsis 3hr & 6hr Bundle',ohPrl:'954',ohName:'Sepsis Diagnosis & Treatment',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Sepsis Antibiotics - Abdominal Source',ohPrl:'954',ohName:'Sepsis Diagnosis & Treatment',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Sepsis Antibiotics - Cellulitis and Necrotizing Fasciitis',ohPrl:'954',ohName:'Sepsis Diagnosis & Treatment',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Sepsis Antibiotics - Infection Source Unknown',ohPrl:'954',ohName:'Sepsis Diagnosis & Treatment',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Sepsis Antibiotics - Meningitis',ohPrl:'954',ohName:'Sepsis Diagnosis & Treatment',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Sepsis Antibiotics - Pneumonia - CAP',ohPrl:'954',ohName:'Sepsis Diagnosis & Treatment',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Sepsis Antibiotics - Urinary Source',ohPrl:'954',ohName:'Sepsis Diagnosis & Treatment',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Stroke - Ischemic with tenecteplase (TNKase)',ohPrl:'4880',ohName:'Thrombolytic for Acute Ischemic Stroke',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Stroke Alert Evaluation',ohPrl:'1600081038',ohName:'Stroke Alert Orders',hospital:'Brookwood',type:'ED'},
+  {bhName:'ED Trauma',ohPrl:'1600070021',ohName:'ED Trauma Alert Labs/Rad',hospital:'Brookwood',type:'ED'},
+];
+
+// OH Specialty Order Sets (browse only)
+const SPECIALTY_DATA = {
+  'Cardiology':['580 – Cardiac Electrophysiology Post Procedure','627 – Cardiac Catheterization Preprocedure','581 – Cardiac Electrophysiology PreProcedure','648 – Cardiovascular Disease Admission Order Set','1069 – Cardiac Catheterization Post Procedure','1600070132 – Glycoprotein IIb-IIIa Receptor Inhibitor','4879 – Thrombolytic for Myocardial Infarction','3408 – Heart Failure Abbreviated Orders','1600081044 – Chest Pain Observation','4081339131 – Amiodarone IV Options','304002025 – Pulmonary Embolism Thrombolysis (EKOS) Postprocedure','1333919 – Dofetilide (TIKOSYN) Initiation','160602 – Argatroban Infusion Titration Protocol','565 – Cardiac Surgery PreProcedure','747 – Cardiac Surgery Post Procedure','408106710 – Adult Electrolyte Replacement Protocols','2472 – Carotid Postprocedure','304003010 – Impella Device Post Insertion Management','1229 – Thoracic Surgery Postprocedure','133604 – Emergent Reversal of fondaparinux (Arixtra)','4081 – Cardiovascular Surgery Continuous IV Insulin Infusion','4963 – Atrial Fibrillation Order Set'],
+  'Endocrinology':['1600070051 – Adult Diabetic Ketoacidosis (DKA) and Hyperglycemic Hyperosmolar Syndrome (HHS)','408261 – Insulin-Adult Panel','1905 – Adult IV Insulin Infusion','4087101350 – Hypoglycemia Treatment (Adult)','1975 – Insulin Pump Management','2310 – Glucommander Adult IV Insulin Protocol'],
+  'ENT':['1116 – ENT Preprocedure','1117 – ENT Postprocedure','120000098 – ENT Tonsillectomy / Adenoidectomy Post-Op'],
+  'GI / Gastroenterology':['612 – Gastroenterology Preprocedure','613 – Gastroenterology Postprocedure','651 – Gastroenterology Admission'],
+  'Medicine':['408106835 – Heparin Infusion (Adult Protocols and Custom Drip)','806 – Critical Care Admission','1561 – Internal Medicine Admission','954 – Sepsis Diagnosis and Treatment','2570 – Adult TPN Support Order Set','147410 – Warfarin (Coumadin)','4081306881 – VTE Prophylaxis','384922 – Target Temperature Management (TTM)','1174 – Adult Palliative Care Admission','1601 – Discharge from IP/Obs','1589 – Covid 19 Test and Isolation','3697 – Hyperkalemia Treatment in Adults','4081129302 – Alteplase (ACTIVASE) for Pulmonary Embolism','408107006 – Anticoagulation Reversal','295524 – Adult Hypertonic Saline IV Infusions and Boluses','129000 – Analgesics','353 – Adult Blood Transfusion','304006031 – Vancomycin for C. Diff','3085 – Organ Procurement','1785 – Adult Burn Order Set'],
+  'Nephrology':['1102 – Nephrology Admission','1147 – Adult Continuous Renal Replacement Therapy: Non-Citrate','304145 – Adult Hemodialysis','1505 – IR Biopsy Preprocedure','304000089 – Radiology Renal Biopsy Post procedure','1397 – Adult Peritoneal Dialysis','1089 – Adult Therapeutic Apheresis','300850 – Tolvaptan (SAMSCA) for Hyponatremia'],
+  'Neurology':['721 – Neurology Admission','1456 – Spontaneous Intracerebral Hemorrhage','1429 – Acute Ischemic Stroke (Thrombolytic Administered)','1439 – Acute Ischemic Stroke (No Thrombolytic)','4880 – Thrombolytic for Acute Ischemic Stroke','1600081038 – Stroke Alert Orders','395 – Neurosurgery Preprocedure','397 – Neurosurgery Post Procedure','3040000403 – Core Measures – Discharge Medications for Stroke Patients'],
+  'OB/GYN':['1075 – OB Preeclampsia Admission','1074 – OB Labor Admission','1072 – OB Cervical Ripening Admission','4303 – OB Cesarean Section Postprocedure (ERAS)','1599 – OB Cesarean Section Surgery Preprocedure','1080 – Obstetrics and Gynecology Surgery Postprocedure','1076 – OB Severe Hypertension/Pre-Eclampsia Focused','1602 – OB Postpartum Admission','1079 – Obstetrics Triage – Focused','1900 – OB Postpartum Hemorrhage','2781 – OB Fetal Demise','1071 – Gynecology Admission'],
+  'Oncology':['1351 – Adult Oncology Admission','557 – Gynecology Oncology Preprocedure/Postprocedure','3147 – IP Adult Bone Marrow','3827 – Radiation Oncology Preprocedure'],
+  'Ophthalmology':['1125 – Opthamology Preprocedure','1126 – Opthamology Postprocedure'],
+  'Orthopedics':['273 – Orthopedic Surgery Preprocedure','274 – Orthopedic Surgery Postprocedure','2785 – Orthopedic Surgery Pre-Op Total Knee/Hip','2737 – Orthopedic Surgery Post-Op Total Knee','2742 – Orthopedic Surgery Post-Op Total Hip','4289 – OH JAI OSC Preprocedure and Postprocedure','4715 – Geriatric Hip Fracture Admission'],
+  'Pediatrics':['1328 – Neonatal Intensive Care Unit (NICU) Admission','622 – Newborn Nursery Admission','556 – Pediatric General Admission','4697 – Pediatric Sickle Cell Vaso-Occlusive Crisis Admission','624 – Pediatric PICU Admission','1223 – Pediatric Cardiac ICU Admission','745 – Pediatric Neurology Admission'],
+  'Psychiatry / Behavioral Health':['647 – Behavioral Health Admission','30440810852 – Alcohol Withdrawal Prevention','530 – Pediatric Behavioral Health Admission'],
+  'Pulmonology':['1349 – Pulmonary Preprocedure','1350 – Pulmonary Postprocedure','1554 – COPD Admission','1740 – Pneumonia Admission','2769 – Adult Withdrawal of Life Support'],
+  'Radiology / IR':['1503 – IR Angiography Preprocedure','1510 – IR Angiography Postprocedure','1505 – IR Biopsy Preprocedure'],
+  'Surgery':['574 – General Surgery Preprocedure','576 – General Surgery Postprocedure','1352 – ERAS Abdominal Surgery Postprocedure','1574 – Bariatric Surgery Preprocedure','1575 – Bariatric Surgery Postprocedure','1386 – Colon and Rectal Surgery Postprocedure'],
+};
+
+// Departments
+const DEPT_DATA = {
+  'Brookwood': [
+    {legacy:'Women\'s Pat / WOR',legacyCC:'7282 / 7015',newMpi:'BHBH22',newName:'BHBH 1 WOMENS PRE ADM TEST'},
+    {legacy:'WOR',legacyCC:'',newMpi:'BHBH20',newName:'BHBH 1 WOMENS OR'},
+    {legacy:'Labor & Delivery',legacyCC:'7010',newMpi:'BHBH44',newName:'BHBH 3 L&D',rooms:'LDR3001–3020'},
+    {legacy:'Labor & Delivery OR',legacyCC:'7010',newMpi:'BHBH45',newName:'BHBH 3 L&D OR',rooms:'LDOR01–04'},
+    {legacy:'Labor & Delivery',legacyCC:'7233',newMpi:'BHBH46',newName:'BHBH 3 OB ED'},
+    {legacy:'Neonatal ICU',legacyCC:'6041',newMpi:'BHBH47',newName:'BHBH 4 NICU',rooms:'4002–4039'},
+    {legacy:'5 OB',legacyCC:'6160',newMpi:'BHBH48',newName:'BHBH 5 MOTHER BABY',rooms:'5001–5028'},
+    {legacy:'5 Well Baby Nursery',legacyCC:'',newMpi:'BHBH49',newName:'BHBH 5 NURSERY'},
+    {legacy:'5 Lily Pad',legacyCC:'6041',newMpi:'BHBH50',newName:'BHBH 5 NICU'},
+    {legacy:'HR OB',legacyCC:'6161',newMpi:'BHBH54',newName:'BHBH 6 HR OB',rooms:'6001–6012'},
+    {legacy:'6 OB',legacyCC:'6160',newMpi:'BHBH51',newName:'BHBH 6 MB & GYN',rooms:'6014–6028'},
+    {legacy:'MICU',legacyCC:'6060',newMpi:'BHBH36',newName:'BHBH 2E MEDICAL ICU',rooms:'2E291–2E298'},
+    {legacy:'CVSU Stepdown',legacyCC:'6020',newMpi:'BHBH35',newName:'BHBH 2MA CV STEPDOWN',rooms:'2MA234–2MA248'},
+    {legacy:'CVSU Recovery',legacyCC:'6032',newMpi:'BHBH34',newName:'BHBH 2MB CVICU',rooms:'2MB281–2MB288'},
+    {legacy:'Gen Surg',legacyCC:'6085 / 6034',newMpi:'BHBH37',newName:'BHBH 2WA MED SURG',rooms:'2WA251–2WA288'},
+    {legacy:'CCU',legacyCC:'6010',newMpi:'BHBH38',newName:'BHBH 3E CCU',rooms:'3E301–3E314'},
+    {legacy:'3 West',legacyCC:'',newMpi:'BHBH39',newName:'BHBH 3W MED SURG'},
+    {legacy:'SICU',legacyCC:'6015',newMpi:'BHBH40',newName:'BHBH 4MA NEURO SURG ICU',rooms:'4MA401–4MA412'},
+    {legacy:'4 Main',legacyCC:'6087',newMpi:'BHBH41',newName:'BHBH 4MB MED SURG'},
+    {legacy:'4 West',legacyCC:'6083',newMpi:'BHBH42',newName:'BHBH 4W MED SURG'},
+    {legacy:'7 Main',legacyCC:'6420',newMpi:'BHBH43',newName:'BHBH 7M MED SURG'},
+    {legacy:'ED',legacyCC:'7230',newMpi:'BHBH31',newName:'BHBH ED'},
+    {legacy:'Cath Lab',legacyCC:'7111',newMpi:'BHBHA2',newName:'BHBH CATH LAB'},
+    {legacy:'GI Lab',legacyCC:'7147',newMpi:'BHBH25',newName:'BHBH ENDOSCOPY'},
+    {legacy:'Pre/Post Endoscopy',legacyCC:'7147',newMpi:'BHBH26',newName:'BHBH ENDO PRE/POST'},
+    {legacy:'Same Day Surgery',legacyCC:'',newMpi:'BHBHD9',newName:'BHBH MULTI-PROCEDURE'},
+    {legacy:'Main OR',legacyCC:'7021',newMpi:'BHBH27',newName:'BHBH OR'},
+    {legacy:'Advance Testing',legacyCC:'7236',newMpi:'BHBH29',newName:'BHBH PRE ADM TEST'},
+    {legacy:'POCU',legacyCC:'7031',newMpi:'BHBH30',newName:'BHBH PRE/POST'},
+    {legacy:'PACU / Recovery',legacyCC:'7027',newMpi:'BHBH28',newName:'BHBH PACU'},
+    {legacy:'Anesthesia',legacyCC:'N/A',newMpi:'BHBH24',newName:'BHBH ANESTHESIA'},
+    {legacy:'OP Oncology',legacyCC:'7263',newMpi:'BHBHC3',newName:'BHBH CHEMOTHERAPY'},
+    {legacy:'CT Scanner',legacyCC:'7145',newMpi:'BHBH95',newName:'BHBH CT'},
+    {legacy:'Radiology',legacyCC:'7140',newMpi:'BHBH94',newName:'BHBH DIAGNOSTIC IMAGING'},
+    {legacy:'Dialysis',legacyCC:'',newMpi:'BHBH57',newName:'BHBH DIALYSIS'},
+    {legacy:'Interventional Radiology',legacyCC:'7152',newMpi:'BHBH97',newName:'BHBH INTERVENTIONAL RAD'},
+    {legacy:'Main Lab',legacyCC:'7060',newMpi:'BHBH32',newName:'BHBH LAB'},
+    {legacy:'MRI',legacyCC:'7165',newMpi:'BHBH99',newName:'BHBH MRI'},
+    {legacy:'Nuclear Med.',legacyCC:'7160',newMpi:'BHBH98',newName:'BHBH NUCLEAR MEDICINE'},
+    {legacy:'OP Draw Station',legacyCC:'7060',newMpi:'BHBH33',newName:'BHBH OP DRAW STATION'},
+    {legacy:'IP Occupational Therapy',legacyCC:'7210',newMpi:'BHBH85',newName:'BHBH OT'},
+    {legacy:'IP Physical Therapy',legacyCC:'7200',newMpi:'BHBH84',newName:'BHBH PT'},
+    {legacy:'Radiation Oncology',legacyCC:'7150',newMpi:'BHBHC2 / BHBHC1',newName:'BHBH RADIATION ONCOLOGY CLIN / TRMNT'},
+    {legacy:'Respir. Therapy',legacyCC:'7180',newMpi:'BHBH79',newName:'BHBH RESPIRATORY CARE'},
+    {legacy:'IP Speech Therapy',legacyCC:'7221',newMpi:'BHBH86',newName:'BHBH SLP'},
+    {legacy:'Ultrasound',legacyCC:'7146',newMpi:'BHBH96',newName:'BHBH ULTRASOUND'},
+    {legacy:'IV Team',legacyCC:'7239',newMpi:'BHBH82',newName:'BHBH VASCULAR ACCESS TEAM'},
+    {legacy:'Geri Acute (IMC4)',legacyCC:'7251',newMpi:'BHBH62',newName:'BHBH 1A BEH HLTH GERI'},
+    {legacy:'IMCU',legacyCC:'6050',newMpi:'BHBH63',newName:'BHBH 1B BEH HLTH FEMALE'},
+    {legacy:'Adult Psych',legacyCC:'6140',newMpi:'BHBH58',newName:'BHBH G1 BEH HLTH ADULT1'},
+    {legacy:'IMCU 2',legacyCC:'6145',newMpi:'BHBH59',newName:'BHBH G2 BEH HLTH MALE'},
+    {legacy:'Geri Psych',legacyCC:'6143',newMpi:'BHBH60',newName:'BHBH G3 BEH HLTH GERI'},
+    {legacy:'Rehab',legacyCC:'6183',newMpi:'BHBH64',newName:'BHBH 5 IP REHAB',rooms:'502–529, 536–549'},
+  ],
+  'Citizens': [
+    {legacy:'BBHC 3 MEDICAL',legacyMpi:'CXWERD',legacyCC:'6080',newMpi:'BHCH20',newName:'BHCH 3 MEDICAL',rooms:'302–368'},
+    {legacy:'BBHC INTENSIVE CARE',legacyMpi:'CXWICU',legacyCC:'6010',newMpi:'BHCH21',newName:'BHCH 4E ICU',rooms:'A-F'},
+    {legacy:'BBHC FORENSIC PSYCH UNIT',legacyMpi:'CXWADOC',legacyCC:'6145',newMpi:'BHCH22',newName:'BHCH 4W FORENSIC PSYCH'},
+    {legacy:'BBHC EMERGENCY DEPARTMENT',legacyMpi:'CXWERRM',legacyCC:'7230',newMpi:'BHCH38',newName:'BHCH ED'},
+    {legacy:'BBHC PERIOP SERVICES',legacyMpi:'CXWSURG',legacyCC:'7021',newMpi:'BHCH35',newName:'BHCH OR'},
+    {legacy:'BBHC ONE DAY SURGERY',legacyMpi:'CXWODSY',legacyCC:'7031',newMpi:'BHCH32',newName:'BHCH PRE/POST'},
+    {legacy:'BBHC POST ANESTHESIA CARE UNIT',legacyMpi:'CXWPACU',legacyCC:'7027',newMpi:'BHCH36',newName:'BHCH PACU'},
+    {legacy:'BBHC PRE-ADMISSION TESTING',legacyMpi:'CXWPADT',newMpi:'BHCH34',newName:'BHCH PRE ADM TEST'},
+    {legacy:'BBHC GI LAB',legacyMpi:'CXWGILB',legacyCC:'7147',newMpi:'BHCH33',newName:'BHCH ENDOSCOPY'},
+    {legacy:'BBHC MAMMOGRAPHY',legacyCC:'7151',newMpi:'BHCH44',newName:'BHCH BREAST IMAGING'},
+    {legacy:'BBHC CT',legacyCC:'7145',newMpi:'BHCH48',newName:'BHCH CT'},
+    {legacy:'BBHC XRAY',legacyCC:'7140',newMpi:'BHCH41',newName:'BHCH DIAGNOSTIC IMAGING'},
+    {legacy:'BBHC DIALYSIS',legacyCC:'N/A',newMpi:'BHCH24',newName:'BHCH DIALYSIS'},
+    {legacy:'BBHC HOSPITAL LAB',legacyCC:'7060',newMpi:'BHCH39',newName:'BHCH LAB'},
+    {legacy:'BBHC MRI',legacyCC:'7165',newMpi:'BHCH42',newName:'BHCH MRI'},
+    {legacy:'BBHC NUC MED',newMpi:'BHCH45',newName:'BHCH NUCLEAR MEDICINE'},
+    {legacy:'BBHC POB CLINICAL LAB',legacyCC:'7060',newMpi:'BHCH40',newName:'BHCH OP DRAW STATION'},
+    {legacy:'BBHC PHYSICAL THERAPY',legacyCC:'7200',newMpi:'BHCH31',newName:'BHCH PT'},
+    {legacy:'BBHC RESPIRATORY THERAPY',legacyCC:'7180',newMpi:'BHCH27',newName:'BHCH RESPIRATORY CARE'},
+    {legacy:'BBHC SPEECH THERAPY',legacyCC:'7221',newMpi:'BHCH60',newName:'BHCH SLP'},
+    {legacy:'BBHC ULTRASOUND',legacyCC:'7146',newMpi:'BHCH43',newName:'BHCH ULTRASOUND'},
+    {legacy:'BBHC PICC',newMpi:'BHCH30',newName:'BHCH VASCULAR ACCESS TEAM'},
+  ],
+  'Princeton': [
+    {legacy:'BBHP NEURO ICU',legacyMpi:'PXWNEURO',legacyCC:'6016',newMpi:'BHPH21',newName:'BHPH 2N NEURO ICU',rooms:'NE01–07'},
+    {legacy:'BBHP SURGICAL ICU',legacyMpi:'PXWSICU',legacyCC:'6015',newMpi:'BHPH22',newName:'BHPH 2S SURGICAL ICU',rooms:'SU01–S12'},
+    {legacy:'BBHP CARDIAC ICU',legacyMpi:'PXWCICU',legacyCC:'6021',newMpi:'BHPH24',newName:'BHPH 3S CARDIAC ICU',rooms:'CC01–C12'},
+    {legacy:'BBHP 3W CARDIAC',legacyCC:'6083',newMpi:'BHPH25',newName:'BHPH 3W CARDIAC PCU'},
+    {legacy:'BBHP 4W SURGICAL',legacyMpi:'PXW4W',legacyCC:'6082',newMpi:'BHPH27',newName:'BHPH 4W SURGICAL'},
+    {legacy:'BBHP 5W ONCOLOGY',legacyMpi:'PXW5W',legacyCC:'6084',newMpi:'BHPH28',newName:'BHPH 5W MED SURG ONC'},
+    {legacy:'BBHP 5N MEDICAL',legacyMpi:'PXW5N',legacyCC:'6085',newMpi:'BHPH29',newName:'BHPH 6W MEDICAL'},
+    {legacy:'BBHP CATH LAB',legacyMpi:'PXWCATH',legacyCC:'7111',newMpi:'BHPH64',newName:'BHPH CATH LAB'},
+    {legacy:'BBHP EMERGENCY DEPARTMENT',legacyMpi:'PXWERRM',legacyCC:'7230',newMpi:'BHPH50',newName:'BHPH ED'},
+    {legacy:'BBHP PERIOP SERVICES',legacyMpi:'PXWSURG',legacyCC:'7021',newMpi:'BHPH46',newName:'BHPH OR'},
+    {legacy:'BBHP PRE-ADMISSION TESTING',legacyMpi:'PXWPADT',legacyCC:'7236',newMpi:'BHPH45',newName:'BHPH PRE ADM TEST'},
+    {legacy:'BBHP ONE DAY SURGERY',legacyMpi:'PXWODSY',legacyCC:'7031',newMpi:'BHPH44',newName:'BHPH PRE/POST'},
+    {legacy:'BBHP POST ANESTHESIA CARE UNIT',legacyMpi:'PXWPACU',legacyCC:'7027',newMpi:'BHPH47',newName:'BHPH PACU'},
+    {legacy:'BBHP GI LAB',legacyMpi:'PXWENDO',legacyCC:'7147',newMpi:'BHPH48',newName:'BHPH ENDOSCOPY'},
+    {legacy:'BBHP DIALYSIS',legacyMpi:'PXWDIAL',newMpi:'BHPH31',newName:'BHPH DIALYSIS'},
+    {legacy:'BBHP HOSP CT',legacyCC:'7145',newMpi:'BHPH57',newName:'BHPH CT'},
+    {legacy:'BBHP HOSP XRAY',legacyCC:'7140',newMpi:'BHPH58',newName:'BHPH DIAGNOSTIC IMAGING'},
+    {legacy:'BBHP HOSPITAL CLINICAL LAB',legacyCC:'7060',newMpi:'BHPH62',newName:'BHPH LAB'},
+    {legacy:'BBHP HOSP MRI',legacyCC:'7165',newMpi:'BHPH59',newName:'BHPH MRI'},
+    {legacy:'BBHP HOSP NUC MED',legacyCC:'7160',newMpi:'BHPH61',newName:'BHPH NUCLEAR MEDCINE'},
+    {legacy:'BBHP OCCUPATIONAL THERAPY',legacyCC:'7210',newMpi:'BHPH40',newName:'BHPH OT'},
+    {legacy:'BBHP PHYSICAL THERAPY',legacyCC:'7200',newMpi:'BHPH39',newName:'BHPH PT'},
+    {legacy:'BBHP RADIATION THERAPY',legacyCC:'7263',newMpi:'BHPH55/56',newName:'BHPH RADIATION ONCOLOGY CLIN / TRMNT'},
+    {legacy:'BBHP RESPIRATORY THERAPY',legacyCC:'7180',newMpi:'BHPH34',newName:'BHPH RESPIRATORY CARE'},
+    {legacy:'BBHP SPEECH THERAPY',legacyCC:'7221',newMpi:'BHPH41',newName:'BHPH SLP'},
+    {legacy:'BBHP HOSP ULTRASOUND',legacyCC:'7146',newMpi:'BHPH60',newName:'BHPH ULTRASOUND'},
+    {legacy:'BBHP PICC',legacyCC:'7176',newMpi:'BHPH37',newName:'BHPH VASCULAR ACCESS TEAM'},
+    {legacy:'BBHP WOUND CARE',legacyCC:'7245',newMpi:'BHPH38',newName:'BHPH WOUND CARE'},
+    {legacy:'BBHP PSYCH',legacyMpi:'PXWPSY',legacyCC:'6143',newMpi:'BHPH43',newName:'BHPH 6N BEH HEALTH GERI'},
+  ],
+  'Shelby': [
+    {legacy:'BBHS EMERGENCY DEPARTMENT',legacyMpi:'SXWERRM',legacyCC:'7230',newMpi:'BHSH49',newName:'BHSH ED'},
+    {legacy:'BBHS CICU',legacyMpi:'SXWCICU',legacyCC:'6021',newMpi:'BHSH21',newName:'BHSH M2E CARDIAC ICU',rooms:'CICU01–15'},
+    {legacy:'BBHS CARDIO VASCULAR UNIT',legacyMpi:'SXWCVU',legacyCC:'6030',newMpi:'BHSH22',newName:'BHSH M2W CV STEPDOWN'},
+    {legacy:'BBHS SURGICAL ICU',legacyMpi:'SXWSICU',legacyCC:'6015',newMpi:'BHSH20',newName:'BHSH M2S SURGICAL ICU'},
+    {legacy:'BBHS 3E',legacyMpi:'SXW3E',legacyCC:'6085',newMpi:'BHSH23',newName:'BHSH S3E MED SURG'},
+    {legacy:'BBHS 3W',legacyMpi:'SXW3W',legacyCC:'6086',newMpi:'BHSH24',newName:'BHSH S3W MED SURG'},
+    {legacy:'BBHS MEDICAL ICU',legacyMpi:'SXWMICU',legacyCC:'6010',newMpi:'BHSH26',newName:'BHSH S4E MEDICAL ICU'},
+    {legacy:'BBHS INTERMEDIATE CARE',legacyMpi:'SXWIMC',legacyCC:'6031',newMpi:'BHSH25',newName:'BHSH S4N STEPDOWN'},
+    {legacy:'BBHS 4 MEDICAL',legacyMpi:'SXW4MED',legacyCC:'6087',newMpi:'BHSH27',newName:'BHSH S4W MED SURG'},
+    {legacy:'BBHS PERIOP SERVICES',legacyMpi:'SXWSURG',legacyCC:'7021',newMpi:'BHSH45',newName:'BHSH OR'},
+    {legacy:'BBHS POST ANESTHESIA CARE UNIT',legacyMpi:'SXWPACU',legacyCC:'7027',newMpi:'BHSH46',newName:'BHSH PACU'},
+    {legacy:'BBHS ONE DAY SURGERY',legacyMpi:'SXWHOPS',legacyCC:'7031',newMpi:'BHSH44',newName:'BHSH PRE/POST'},
+    {legacy:'BBHS CATH LAB',legacyMpi:'SXWCLN',legacyCC:'7111',newMpi:'BHSH61',newName:'BHSH CATH LAB'},
+    {legacy:'BBHS GI LAB',legacyMpi:'SXWGILB',legacyCC:'7147',newMpi:'BHSH47',newName:'BHSH ENDOSCOPY'},
+    {legacy:'BBHS HOSPITAL CLINICAL LAB',legacyCC:'7060',newMpi:'BHSH50',newName:'BHSH LAB'},
+    {legacy:'BBHS HOSP CT',legacyCC:'7145',newMpi:'BHSH58',newName:'BHSH CT'},
+    {legacy:'BBHS HOSP XRAY',legacyCC:'7140',newMpi:'BHSH59',newName:'BHSH DIAGNOSTIC IMAGING'},
+    {legacy:'BBHS DIALYSIS',newMpi:'BHSH29',newName:'BHSH DIALYSIS'},
+    {legacy:'BBHS HOSP MRI',newMpi:'BHSH57/58',newName:'BHSH MRI'},
+    {legacy:'BBHS HOSP NUC MED',legacyCC:'7160',newMpi:'BHSH55',newName:'BHSH NUCLEAR MEDICINE'},
+    {legacy:'BBHS OCCUPATIONAL THERAPY',legacyCC:'7210',newMpi:'BHSH37',newName:'BHSH OT'},
+    {legacy:'BBHS PHYSICAL THERAPY',legacyCC:'7200',newMpi:'BHSH36',newName:'BHSH PT'},
+    {legacy:'BBHS RESPIRATORY THERAPY',legacyCC:'7180',newMpi:'BHSH32',newName:'BHSH RESPIRATORY CARE'},
+    {legacy:'BBHS SPEECH THERAPY',legacyCC:'7221',newMpi:'BHSH38',newName:'BHSH SLP'},
+    {legacy:'BBHS HOSP ULTRASOUND',legacyCC:'7146',newMpi:'BHSH54',newName:'BHSH ULTRASOUND'},
+    {legacy:'BBHS PICC',legacyCC:'7176',newMpi:'BHSH35',newName:'BHSH VASCULAR ACCESS TEAM'},
+    {legacy:'BBHS WOUND CARE',legacyCC:'7245',newMpi:'BHSH34',newName:'BHSH WOUND CARE'},
+    {legacy:'BBHS SENIOR CARE',legacyMpi:'SXWSCU',legacyCC:'6143',newMpi:'BHSH41',newName:'BHSH N1 BEH HEALTH GERI'},
+    {legacy:'BBHS PSYCHIATRY',legacyMpi:'SXWPSYC',legacyCC:'6140',newMpi:'BHSH42',newName:'BHSH S5 BEH HEALTH ADULT'},
+  ],
+  'Walker': [
+    {legacy:'BBHW LABOR & DELIVERY',legacyMpi:'WXWLD',legacyCC:'7010',newMpi:'BHWH22',newName:'BHWH 1 L&D'},
+    {legacy:'BBHW GENERAL MED',legacyMpi:'WXWGM',newMpi:'BHWH78/79',newName:'BHWH 1 MED SURG / BHWH 1 PCU'},
+    {legacy:'BBHW OBSTETRICS',legacyMpi:'WXWOB',legacyCC:'6160',newMpi:'BHWH23',newName:'BHWH 1 MOTHER BABY'},
+    {legacy:'BBHW NUR INTERMEDIATE CARE',legacyMpi:'WXWNUIC',legacyCC:'6041',newMpi:'BHWH73',newName:'BHWH 1 NICU'},
+    {legacy:'BBHW NURSERY',legacyMpi:'WXWNRSY',legacyCC:'6041',newMpi:'BHWH24',newName:'BHWH 1 NURSERY'},
+    {legacy:'BBHW INTENSIVE CARE',legacyMpi:'WXWICU',legacyCC:'6010',newMpi:'BHWH20',newName:'BHWH 2A ICU',rooms:'01–12'},
+    {legacy:'BBHW ORTHO UNIT',legacyMpi:'WXWOTGS',legacyCC:'6081',newMpi:'BHWH21',newName:'BHWH 2B ORTHOPEDICS',rooms:'2101–2130'},
+    {legacy:'BBHW INTERMEDIATE CARE',legacyMpi:'WXWIMC',legacyCC:'6082',newMpi:'BHWH80',newName:'BHWH 2C MED SURG'},
+    {legacy:'BBHW EMERGENCY DEPARTMENT',legacyMpi:'WXWERRM',legacyCC:'7230',newMpi:'BHWH46',newName:'BHWH ED'},
+    {legacy:'BBHW PERIOP SERVICES',legacyMpi:'WXWSURG',legacyCC:'7021',newMpi:'BHWH43',newName:'BHWH OR'},
+    {legacy:'BBHW POST ANESTHESIA CARE UNIT',legacyMpi:'WXWPACU',legacyCC:'7027',newMpi:'BHWH44',newName:'BHWH PACU'},
+    {legacy:'BBHW ONE DAY SURGERY',legacyMpi:'WXWODS',legacyCC:'7031',newMpi:'BHWH40',newName:'BHWH PRE/POST'},
+    {legacy:'BBHW CATH LAB INTERVENTIONAL RADIOLOGY',legacyMpi:'WXWINTCATH',legacyCC:'7111',newMpi:'BHWH60',newName:'BHWH CATH LAB'},
+    {legacy:'BBHW GI LAB',legacyMpi:'WXWGILB',legacyCC:'7147',newMpi:'BHWH41',newName:'BHWH ENDOSCOPY'},
+    {legacy:'BBHW DIALYSIS',legacyMpi:'WXWDIAL',newMpi:'BHWH27',newName:'BHWH DIALYSIS'},
+    {legacy:'BBHW MAMMOGRAPHY',legacyCC:'7154',newMpi:'BHWH56',newName:'BHWH BREAST IMAGING'},
+    {legacy:'BBHW HOSP CT',legacyCC:'7145',newMpi:'BHWH58',newName:'BHWH CT'},
+    {legacy:'BBHW HOSP XRAY',legacyCC:'7140',newMpi:'BHWH54',newName:'BHWH DIAGNOSTIC IMAGING'},
+    {legacy:'BBHW HOSPITAL CLINICAL LAB',legacyCC:'7060',newMpi:'BHWH47',newName:'BHWH LAB'},
+    {legacy:'BBHW HOSP MRI',legacyCC:'7165',newMpi:'BHWH57',newName:'BHWH MRI'},
+    {legacy:'BBHW HOSP NUC MED',legacyCC:'7160',newMpi:'BHWH55',newName:'BHWH NUCLEAR MEDICINE'},
+    {legacy:'BBHW OCCUPATIONAL THERAPY',newMpi:'BHWH34',newName:'BHWH OT'},
+    {legacy:'BBHW PHYSICAL THERAPY',newMpi:'BHWH33',newName:'BHWH PT'},
+    {legacy:'BBHW RESPIRATORY THERAPY',legacyCC:'7180',newMpi:'BHWH30',newName:'BHWH RESPIRATORY CARE'},
+    {legacy:'BBHW SPEECH THERAPY',legacyCC:'7221',newMpi:'BHWH76',newName:'BHWH SLP'},
+    {legacy:'BBHW PICC',legacyCC:'7176',newMpi:'BHWH32',newName:'BHWH VASCULAR ACCESS TEAM'},
+    {legacy:'BBHW BMU',legacyMpi:'WXWBMU',legacyCC:'6140',newMpi:'BHWH37',newName:'BHWH 1 BEH HEALTH ADULT'},
+    {legacy:'BBHW SENIOR CARE UNIT',legacyMpi:'WXWSCU',legacyCC:'6143',newMpi:'BHWH38',newName:'BHWH 1 BEH HEALTH GERI'},
+    {legacy:'BBHW AMBULATORY SURGERY CENTER',legacyMpi:'WXWWASC',legacyCC:'7034',newMpi:'BHWH39',newName:'BHWH ASC OR'},
+  ],
+  'Cahaba Valley FSED': [
+    {legacy:'FED (Emergency Room)',legacyCC:'7230',newMpi:'BHBH92',newName:'BHBH CHV ED'},
+    {legacy:'Fed Lab Supply Expenses',legacyCC:'7060',newMpi:'BHBH93',newName:'BHBH CHV LAB'},
+  ],
+};
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════════════════════
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function highlight(text, query) {
+  if (!query) return esc(text);
+  const escaped = esc(text);
+  if (!query.trim()) return escaped;
+  const re = new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'gi');
+  return escaped.replace(re, '<span class="highlight">$1</span>');
+}
+
+function matches(text, query) {
+  return String(text||'').toUpperCase().includes(query.toUpperCase());
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// ORDER SET SEARCH
+// ═══════════════════════════════════════════════════════════════════════════════
+let activeFilter = 'all';
+
+document.querySelectorAll('.filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    activeFilter = chip.dataset.filter;
+    runOrderSetSearch();
+  });
+});
+
+const osInput = document.getElementById('orderSetSearch');
+const osClear = document.getElementById('orderSetClear');
+const osMeta = document.getElementById('orderSetMeta');
+const osResults = document.getElementById('orderSetResults');
+
+osInput.addEventListener('input', () => {
+  osClear.classList.toggle('visible', osInput.value.length > 0);
+  runOrderSetSearch();
+});
+osClear.addEventListener('click', () => {
+  osInput.value = '';
+  osClear.classList.remove('visible');
+  runOrderSetSearch();
+  osInput.focus();
+});
+
+function runOrderSetSearch() {
+  const q = osInput.value.trim();
+  let pool = [];
+  if (activeFilter === 'all' || activeFilter === 'baptist') {
+    BAPTIST_CROSSWALK.forEach(r => pool.push({...r, source:'Baptist'}));
+  }
+  if (activeFilter === 'all' || activeFilter === 'brookwood') {
+    BROOKWOOD_ED.forEach(r => pool.push({...r, source:'Brookwood ED'}));
+  }
+
+  if (!q) {
+    if (activeFilter === 'all') {
+      osMeta.innerHTML = `<strong>${pool.length}</strong> total order sets across all crosswalks. Start typing to filter.`;
+    } else {
+      osMeta.innerHTML = `<strong>${pool.length}</strong> order sets. Start typing to filter.`;
+    }
+    osResults.innerHTML = '';
+    return;
+  }
+
+  const results = pool.filter(r =>
+    matches(r.bhName, q) ||
+    matches(r.bhPrl||'', q) ||
+    matches(r.ohName, q) ||
+    matches(r.ohPrl, q) ||
+    matches(r.specialty||'', q) ||
+    matches(r.type||'', q)
+  );
+
+  osMeta.innerHTML = results.length
+    ? `Found <strong>${results.length}</strong> result${results.length !== 1 ? 's' : ''} for "${esc(q)}":`
+    : `No results for "${esc(q)}"`;
+
+  if (!results.length) {
+    osResults.innerHTML = `<div class="empty-state"><div class="icon">🔎</div><p>No order sets matched "<strong>${esc(q)}</strong>"</p><small>Try a keyword from the order set name, e.g. "sepsis", "cardiac", or a BH PRL number</small></div>`;
+    return;
+  }
+
+  osResults.innerHTML = results.map(r => {
+    const isBaptist = r.source === 'Baptist';
+    const bhLabel = isBaptist ? 'BH PRL ' + esc(r.bhPrl||'') : '';
+    return `
+    <div class="result-card">
+      <div class="card-body">
+        <div class="card-side old">
+          <div class="card-side-label">Legacy / BaptistHealth</div>
+          <div class="card-name">${highlight(r.bhName, q)}</div>
+          ${bhLabel ? `<div class="card-id">${bhLabel}</div>` : ''}
+        </div>
+        <div class="card-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          <div class="card-arrow-label">ELLiE</div>
+        </div>
+        <div class="card-side new">
+          <div class="card-side-label">New ELLiE Order Set</div>
+          <div class="card-name">${highlight(r.ohName, q)}</div>
+          <div class="card-id">PRL ${esc(r.ohPrl)}</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        ${r.specialty ? `<span class="tag tag-specialty">📋 ${esc(r.specialty)}</span>` : ''}
+        ${r.hospital ? `<span class="tag tag-hospital">🏥 ${esc(r.hospital)}</span>` : ''}
+        <span class="tag tag-type">${esc(r.source)}</span>
+        ${r.type ? `<span class="tag tag-type">${esc(r.type)}</span>` : ''}
+        ${r.note ? `<span class="card-note">ℹ️ ${esc(r.note)}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// SPECIALTY BROWSE
+// ═══════════════════════════════════════════════════════════════════════════════
+const specialtyGrid = document.getElementById('specialtyGrid');
+const specialtyDetail = document.getElementById('specialtyDetail');
+const specialtyDetailTitle = document.getElementById('specialtyDetailTitle');
+const specialtyDetailList = document.getElementById('specialtyDetailList');
+const specialtyBack = document.getElementById('specialtyBack');
+
+function renderSpecialtyGrid() {
+  specialtyGrid.innerHTML = Object.entries(SPECIALTY_DATA).map(([name, items]) => `
+    <div class="specialty-card" data-specialty="${esc(name)}">
+      <span class="specialty-name">${esc(name)}</span>
+      <span class="specialty-count">${items.length}</span>
+    </div>
+  `).join('');
+  specialtyGrid.querySelectorAll('.specialty-card').forEach(card => {
+    card.addEventListener('click', () => showSpecialty(card.dataset.specialty));
+  });
+}
+
+function showSpecialty(name) {
+  specialtyGrid.style.display = 'none';
+  specialtyDetail.style.display = 'block';
+  specialtyDetailTitle.textContent = name;
+  const items = SPECIALTY_DATA[name] || [];
+  specialtyDetailList.innerHTML = items.map(item => {
+    const [id, ...nameParts] = item.split(' – ');
+    return `
+    <div class="specialty-item">
+      <div class="specialty-item-id">${esc(id)}</div>
+      <div class="specialty-item-name">${esc(nameParts.join(' – '))}</div>
+    </div>`;
+  }).join('');
+}
+
+specialtyBack.addEventListener('click', () => {
+  specialtyDetail.style.display = 'none';
+  specialtyGrid.style.display = 'grid';
+});
+
+renderSpecialtyGrid();
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// DEPARTMENTS
+// ═══════════════════════════════════════════════════════════════════════════════
+const HOSPITALS = Object.keys(DEPT_DATA);
+let activeDeptHospital = HOSPITALS[0];
+
+const deptHospitalTabs = document.getElementById('deptHospitalTabs');
+const deptResults = document.getElementById('deptResults');
+const deptMeta = document.getElementById('deptMeta');
+const deptInput = document.getElementById('deptSearch');
+const deptClear = document.getElementById('deptClear');
+
+function renderDeptTabs() {
+  deptHospitalTabs.innerHTML = HOSPITALS.map(h =>
+    `<button class="dept-tab${h === activeDeptHospital ? ' active' : ''}" data-h="${esc(h)}">${esc(h)}</button>`
+  ).join('');
+  deptHospitalTabs.querySelectorAll('.dept-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      activeDeptHospital = tab.dataset.h;
+      renderDeptTabs();
+      runDeptSearch();
+    });
+  });
+}
+
+deptInput.addEventListener('input', () => {
+  deptClear.classList.toggle('visible', deptInput.value.length > 0);
+  runDeptSearch();
+});
+deptClear.addEventListener('click', () => {
+  deptInput.value = '';
+  deptClear.classList.remove('visible');
+  runDeptSearch();
+  deptInput.focus();
+});
+
+function runDeptSearch() {
+  const q = deptInput.value.trim();
+  const pool = DEPT_DATA[activeDeptHospital] || [];
+  const results = q
+    ? pool.filter(d =>
+        matches(d.legacy, q) ||
+        matches(d.newName, q) ||
+        matches(d.newMpi||'', q) ||
+        matches(d.legacyMpi||'', q) ||
+        matches(d.legacyCC||'', q) ||
+        matches(d.rooms||'', q)
+      )
+    : pool;
+
+  deptMeta.innerHTML = q
+    ? `Found <strong>${results.length}</strong> department${results.length !== 1 ? 's' : ''} at ${esc(activeDeptHospital)} matching "${esc(q)}":`
+    : `Showing all <strong>${results.length}</strong> departments at ${esc(activeDeptHospital)}.`;
+
+  if (!results.length) {
+    deptResults.innerHTML = `<div class="empty-state"><div class="icon">🏥</div><p>No departments matched.</p></div>`;
+    return;
+  }
+
+  deptResults.innerHTML = results.map(d => `
+    <div class="dept-card">
+      <div class="dept-card-body">
+        <div class="dept-old">
+          <div class="dept-side-label">Legacy Department</div>
+          <div class="dept-name">${highlight(d.legacy, q)}</div>
+          ${d.legacyMpi ? `<div class="dept-meta">MPI: ${highlight(d.legacyMpi, q)}</div>` : ''}
+          ${d.legacyCC ? `<div class="dept-meta">Cost Center: ${highlight(d.legacyCC, q)}</div>` : ''}
+        </div>
+        <div class="dept-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          <div class="dept-arrow-label">ELLiE</div>
+        </div>
+        <div class="dept-new">
+          <div class="dept-side-label">New Epic Department</div>
+          <div class="dept-name">${highlight(d.newName, q)}</div>
+          ${d.newMpi ? `<div class="dept-meta">MPI: ${highlight(d.newMpi, q)}</div>` : ''}
+          ${d.rooms ? `<div class="dept-meta">Rooms: ${esc(d.rooms)}</div>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+renderDeptTabs();
+runDeptSearch();
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// PAGE TABS
+// ═══════════════════════════════════════════════════════════════════════════════
+document.querySelectorAll('.page-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.page-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.page-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+  });
+});
+
+// Init
+runOrderSetSearch();
+</script>
+</body>
+</html>
